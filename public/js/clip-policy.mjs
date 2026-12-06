@@ -30,3 +30,16 @@ export function expectedClips(plain = []) {
     ...SLOT_LINES.flatMap((id) => SLOTS.map((s) => `${id}.${s}.mp3`)),
   ].sort();
 }
+
+// Which source voices a line, so a whole call keeps one voice. Recorded clips and synthetic voices
+// are different speakers (the clips are a male voice, most browser voices are female), so mixing
+// them per line made the voice switch mid-call. The choice depends only on what is available,
+// never on the line:
+//   Sarvam key set     -> Sarvam for every line
+//   browser voice      -> the browser voice for every line (recorded clips are not mixed in)
+//   neither            -> recorded clips where a line has one; every other line is shown as text
+export function voiceSource({ sarvamKey = false, browserVoice = false, clipFile = null } = {}) {
+  if (sarvamKey) return 'sarvam';
+  if (browserVoice) return 'browser';
+  return clipFile ? 'file' : 'text';
+}

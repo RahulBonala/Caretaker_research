@@ -15,8 +15,8 @@
 }
 .ct-hs__body::before { left: -3px; top: 18%; height: 12%; }
 .ct-hs__body::after { right: -3px; top: 24%; height: 8%; }
-.ct-hs__glass { display: flex; flex-direction: column; min-height: 0; }
-.ct-hs__screen { display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; background: var(--color-surface); color: var(--color-ink); }
+.ct-hs__glass { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.ct-hs__screen { display: flex; flex-direction: column; gap: var(--space-2); min-height: 0; min-width: 0; background: var(--color-surface); color: var(--color-ink); }
 
 /* Keys, shared */
 .ct-hs__key, .ct-hs__answer, .ct-hs__decline {
@@ -38,7 +38,8 @@ button.ct-hs__answer:active:not(:disabled) .ct-hs__round, button.ct-hs__decline:
 
 /* ---------- Smartphone in a call ---------- */
 .ct-hs--touch { --hs-h: clamp(34rem, calc(100svh - 11.5rem), 44rem); }
-.ct-hs--touch .ct-hs__body { height: var(--hs-h); aspect-ratio: 9 / 19; max-width: 100%; padding: 0.55rem; border-radius: 3rem; }
+/* Fixed 9:19 frame: an explicit width (not only aspect-ratio) so long call text can never widen it. */
+.ct-hs--touch .ct-hs__body { height: var(--hs-h); width: min(100%, calc(var(--hs-h) * 9 / 19)); min-width: 0; padding: 0.55rem; border-radius: 3rem; }
 .ct-hs--touch .ct-hs__ear {
   position: absolute; z-index: 2; top: 1.1rem; left: 50%; transform: translateX(-50%);
   width: 5.25rem; height: 1.45rem; border-radius: var(--radius-pill); background: var(--color-ink);
@@ -111,12 +112,12 @@ button.ct-hs__answer:active:not(:disabled) .ct-hs__round, button.ct-hs__decline:
 .ct-hs.is-ringing .ct-phone__avatar { animation: ct-ring 1.4s ease-out infinite; }
 .ct-hs__screen { overflow: hidden; }
 /* Once answered, the caller shrinks to one row, as on a real phone, and the words get the room. */
-.ct-hs.is-oncall .ct-phone__caller { flex-direction: row; justify-content: flex-start; gap: var(--space-2); text-align: left; }
+.ct-hs.is-oncall .ct-phone__caller { flex-direction: row; justify-content: flex-start; gap: var(--space-2); text-align: left; min-width: 0; flex-wrap: wrap; row-gap: 0; }
 .ct-hs.is-oncall .ct-phone__avatar { width: var(--space-6); height: var(--space-6); }
 .ct-hs.is-oncall .ct-phone__avatar .ct-icon { width: 1.1em; height: 1.1em; }
 .ct-hs.is-oncall .ct-phone__caller-name { font-size: var(--text-md); }
 .ct-hs.is-oncall .ct-phone__caller-name { white-space: nowrap; }
-.ct-hs.is-oncall #ph-sub { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ct-hs.is-oncall #ph-sub { margin-left: auto; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ct-hs .ct-phone__transcript { flex: 1; min-height: 3rem; max-height: none; overflow-y: auto; overscroll-behavior: contain; font-size: var(--text-sm); scroll-behavior: smooth; }
 .ct-hs .ct-phone__line { padding: var(--space-1) var(--space-2); }
 .ct-hs .ct-phone__line-en { font-size: var(--text-xs); }

@@ -1,10 +1,11 @@
 // Voice in and out for the patient phone and mobile app.
-// Out, per line: a recorded clip from /audio/{lang}/ when clip-policy.mjs allows one for this
-//      line, else Sarvam (if its key is set), else browser speechSynthesis in the line's language,
-//      else the line is shown as text only. A language with no clips skips straight to Sarvam.
+// Out: one voice for the whole call (voiceSource in clip-policy.mjs). Sarvam if its key is set,
+//      else the browser voice for the line's language, else recorded clips from /audio/{lang}/
+//      where clip-policy.mjs allows one; any other line is shown as text only. Clips and synthetic
+//      voices are never mixed in one call: they are different speakers.
 // In:  webkitSpeechRecognition in the patient's language. Never listens while speaking.
 import { post, config } from './lib.js';
-import { resolveClip } from './clip-policy.mjs';
+import { resolveClip, voiceSource } from './clip-policy.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const readingTime = (text) => Math.min(7000, 1100 + String(text || '').length * 48);
@@ -157,22 +158,22 @@ export async function speakLine(line, speechCode, { sarvamKey = false, clips = [
   let policy = {};
   try { policy = (await config()).clipPolicy || {}; } catch { /* no policy: no clips */ }
   const clipFile = resolveClip(line && line.lineId, line && line.params, clips, policy);
-  if (clipFile) {
-    try {
-      await play(`/audio/${lineLang}/${clipFile}`);
-      return 'file';
-    } catch { /* fall through if the file cannot play */ }
-  }
-  // The combined opening sample.mp4 in some languages used the old greeting, so it is no longer played
-  // in place of progress and askTaken: those lines are spoken like any other.
-  if (sarvamKey) {
+  const voice = await findVoice(targetSpeechCode);
+  const source = voiceSource({ sarvamKey, browserVoice: !!voice, clipFile });
+  if (source === 'sarvam') {
     try {
       const r = await post('/api/tts', { text: line.text, lang: lineLang });
       if (r && r.audio) { await play(`data:${r.mime || 'audio/wav'};base64,${r.audio}`); return 'sarvam'; }
-    } catch { /* fall through to browser voice */ }
+    } catch { /* Sarvam failed for this line: fall back so the line is still heard */ }
+    if (voice) return await speakSynth(line.text, voice, lineLang);
   }
-  const voice = await findVoice(targetSpeechCode);
-  if (voice) return await speakSynth(line.text, voice, lineLang);
+  if (source === 'browser') return await speakSynth(line.text, voice, lineLang);
+  if (source === 'file') {
+    try {
+      await play(`/audio/${lineLang}/${clipFile}`);
+      return 'file';
+    } catch { /* the file cannot play: show the line as text */ }
+  }
   await wait(readingTime(line.text));
   return 'text';
 }
