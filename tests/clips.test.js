@@ -103,3 +103,35 @@ test('stale clips are gone from every language folder', () => {
     assert.deepEqual(left, [], code);
   }
 });
+
+// One voice per call: recorded clips and synthetic voices are different speakers, so a call never
+// switches between them line by line. Every line of a call uses the same source.
+test('one voice per call: a browser voice speaks every line, recorded clips are not mixed in', async () => {
+  const { voiceSource } = await policyMod;
+  for (const clipFile of ['confirmAsk.mp3', null]) {
+    assert.equal(voiceSource({ sarvamKey: false, browserVoice: true, clipFile }), 'browser');
+  }
+});
+
+test('one voice per call: Sarvam, when keyed, speaks every line', async () => {
+  const { voiceSource } = await policyMod;
+  for (const browserVoice of [true, false]) {
+    for (const clipFile of ['confirmAsk.mp3', null]) assert.equal(voiceSource({ sarvamKey: true, browserVoice, clipFile }), 'sarvam');
+  }
+});
+
+test('one voice per call: with no synthetic voice, only recordings speak and other lines are text only', async () => {
+  const { voiceSource } = await policyMod;
+  assert.equal(voiceSource({ sarvamKey: false, browserVoice: false, clipFile: 'confirmAsk.mp3' }), 'file');
+  assert.equal(voiceSource({ sarvamKey: false, browserVoice: false, clipFile: null }), 'text');
+});
+
+test('one voice per call: the choice never depends on the line, only on what the browser has', async () => {
+  const { voiceSource } = await policyMod;
+  for (const sarvamKey of [true, false]) {
+    for (const browserVoice of [true, false]) {
+      const kinds = new Set(['a.mp3', 'b.mp3', null].map((clipFile) => voiceSource({ sarvamKey, browserVoice, clipFile })).filter((k) => k !== 'text'));
+      assert.ok(kinds.size <= 1, `mixed voices: ${[...kinds]}`);
+    }
+  }
+});
