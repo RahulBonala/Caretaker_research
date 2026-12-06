@@ -1,3 +1,4 @@
+# RESEARCH ONLY: this code lives in RahulBonala/Caretaker_research. It is not the hackathon build (RahulBonala/Caretaker); never push or merge it there.
 FROM node:20-slim
 
 WORKDIR /app

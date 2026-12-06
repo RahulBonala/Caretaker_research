@@ -1,4 +1,6 @@
-# Care Taker
+# Care Taker (research only)
+
+> **RESEARCH ONLY.** This is `RahulBonala/Caretaker_research`, the research copy. The hackathon build is a separate repository, `RahulBonala/Caretaker`, and must never be changed from here: do not add it as a remote, push to it, open pull requests on it, or touch its Vercel project (`caretaker`, live at caretaker-seven.vercel.app). This repository deploys only to its own Vercel project. Setup and workflow: `docs/RESEARCH_SETUP.md`.
 
 Voice-first hospital after-care prototype for India (Scaler x Wispr Flow hackathon, Round 2, theme: Healthcare access). The hospital verifies a prescription, the patient gets a call at each dose time in their own language, answers by voice or keypad, and every dose is read back and confirmed before it is logged.
 
@@ -35,6 +37,6 @@ Voice-first hospital after-care prototype for India (Scaler x Wispr Flow hackath
 4. **Finish on pass or fail.** A task is done only when `npm test`, `npm run check` and `npm run smoke` all pass. If one fails, fix it and run again; do not hand failures back to the user.
 
 ## Conventions
-- Commit messages: `feat:`, `fix:`, `style:`, `docs:`, `test:`, `chore:`. Small commits, push to main.
+- Commit messages: `feat:`, `fix:`, `style:`, `docs:`, `test:`, `chore:`. Small commits on a branch, pull request into `main` of this research repository (see `docs/RESEARCH_SETUP.md`, section 6).
 - Adding a language: use the `add-language` skill. Adding reply phrases: use the `intent-rules` skill. Any UI work: use the `design-system` skill. Before saying a phase is done: use the `submission-check` skill.
 - UI copy: short, plain, second person, sentence case. Voice lines: under 15 words each.

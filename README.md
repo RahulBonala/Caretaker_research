@@ -1,18 +1,21 @@
-# Caretaker
+# Caretaker (research only)
+
+> **Research only.** This repository, `RahulBonala/Caretaker_research`, holds the research version of Caretaker. It is separate from the hackathon build in `RahulBonala/Caretaker`. Never push, merge or cherry-pick from here into that repository: the hackathon code and its live site must stay unchanged.
 
 **Just answer the call. Every dose, confirmed.**
 
 Voice-first hospital after-care prototype for India: patients sent home with medicines get a call at each dose time in their own language (ten Indian languages and English, picked or detected from their voice), answer by voice or keypad, and confirm a read-back before any dose is logged. It works on every device: keypad phones, smartphones, tablets, laptops and desktops.
 
+- **This repository:** the research copy of Caretaker. Setup, environment variables, testing and workflow: [docs/RESEARCH_SETUP.md](docs/RESEARCH_SETUP.md)
+- **Hackathon build (separate repository and site):** `RahulBonala/Caretaker`, live at https://caretaker-seven.vercel.app
 - **Theme:** Healthcare access (Scaler x Wispr Flow Hackathon, Round 2)
-- **Live demo:** https://caretaker-seven.vercel.app
 - **Demo video (3 min):** https://youtu.be/WlWJSMk0QLU
 - **Pitch deck (PDF):** [docs/Care_Taker_pitch_deck.pdf](docs/Care_Taker_pitch_deck.pdf) (12 slides; rebuild with `node scripts/build-deck.js`)
 - **One-command run:** add the two encryption keys to `.env` (see Quick start), then `docker compose up --build` -> open `http://localhost:3000`. No other API keys are needed.
 
 > Research prototype · sample data · not tested with real patients · not medical advice. Not a medical device or emergency service. In an emergency call 112.
 
-## Research prototype (branch `research-prototype`)
+## Research prototype
 
 Caretaker is built to study one question: what makes older adults trust, and keep answering, a voice agent's medication calls beyond the first week?
 
@@ -34,13 +37,13 @@ Caretaker is built to study one question: what makes older adults trust, and kee
 - Report sharing is patient-controlled: the patient adds or revokes recipients in the patient app. Nurses can no longer switch sharing on. (There was no doctor lookup by name to remove.)
 - Nurse board order: dose problem > other urgent > reading to review > stopped early > not reachable > missed > call times changed.
 - Patients choose their call times in the patient app and can call in for today's next dose (simulated in the browser; there is no real inbound phone number).
-- Hidden **Study settings** page at `#study` (not linked, **not password protected**): per-participant tone (warm or neutral) and initiative (care team or patient sets call times). Each call and dose log records the condition in force.
+- Hidden **Study settings** page at `#study` (not linked, locked by `STUDY_PASSWORD`; unset keeps it locked): per-participant tone (warm or neutral) and initiative (care team or patient sets call times). Each call and dose log records the condition in force.
 - **Languages**, as the site lists them:
   - Reviewed: English.
   - AI translated, not yet reviewed by native speakers: Bengali, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu.
   - Planned (not built): French (including Quebec French), Spanish, Mandarin, Arabic. There are no translations, voices or code for these yet.
 - A patient who calls in hears "Hello, this is Caretaker, an automated assistant." (no "calling for").
-- "Twice" escalates only as a double dose: next to a past-tense "took" and with no "a day" or "daily". "Twice a day" never goes to the nurse. "Took two", "double dose" and "took it again" always do, so a patient whose dose is two tablets and says "I took two" will also get a nurse call. The recorded `greeting` and `nurseComing` clips use old wording and are no longer played; `intro`, `readbackRx`, `confirmAsk` and `nurseShortly` need recording.
+- "Twice" escalates only as a double dose: next to a past-tense "took" and with no "a day" or "daily". "Twice a day" never goes to the nurse. "Took two", "double dose" and "took it again" always do, so a patient whose dose is two tablets and says "I took two" will also get a nurse call. The older hackathon clips (`greeting`, `nurseComing` and the rest of the MP4 set) use old wording and are kept, unplayed, in `recordings/hackathon-mp4/`.
 
 ## The problem
 
@@ -208,6 +211,8 @@ Two keys are required: `DATA_ENC_KEY` and `ID_HASH_KEY`. The server refuses to s
 | `ID_HASH_KEY` | **required** | HMAC-SHA256 key for pseudonymous IDs in study and analytics logs. `openssl rand -base64 32` |
 | `STUDY_PASSWORD` | unset | Password for the hidden `#study` settings page. Unset keeps the page locked |
 | `STORE_PREFIX` | `research:` | Prefix for every shared store (Redis) key, so builds sharing one database stay apart |
+| `ALLOW_RESET` | on | `0` hides "Reset sample data" and refuses `/api/reset`. Set `0` on the shared research site |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | unset | Shared Redis store (Vercel Storage sets them). `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` also work |
 | `PORT` | `3000` | HTTP server port |
 | `DATA_DIR` | `./data` (`/app/data` in Docker) | Directory for `db.json` |
 | `SARVAM_API_KEY` | unset | Optional Sarvam AI Indian-language TTS/STT |
@@ -224,7 +229,7 @@ Two keys are required: `DATA_ENC_KEY` and `ID_HASH_KEY`. The server refuses to s
 
 ## Limits
 
-- **Prototype on sample data only:** Do not enter real patient data. State lives in local `data/db.json`, or in the shared Redis store on the hosted demo, with personal fields encrypted, and resets from the Nurse board.
+- **Prototype on sample data only:** Do not enter real patient data. State lives in local `data/db.json`, or in the shared Redis store on the hosted demo, with personal fields encrypted, and resets from the Nurse board (turned off on the hosted research site, see `docs/RESEARCH_SETUP.md`).
 - **No medical advice or emergency monitoring:** Caretaker never diagnoses, recommends, or alters doses. Health concerns raise a nurse flag; in an emergency call `112`.
 - **Browser speech support:** Live microphone recognition uses `webkitSpeechRecognition` in Google Chrome over `localhost` or `HTTPS`. Other browsers fall back to typed replies, sample chips, and keypad keys (or Sarvam STT if `SARVAM_API_KEY` is configured).
 - **Voice output fallback:** Uses browser `speechSynthesis` when a matching voice is installed on the OS, then Sarvam TTS (if keyed), then `public/audio/{lang}/{lineId}.mp3` (if recorded), and always displays the spoken line on screen.
@@ -237,6 +242,8 @@ Two keys are required: `DATA_ENC_KEY` and `ID_HASH_KEY`. The server refuses to s
 - Pitch deck text: `docs/PITCH_DECK.md`, PDF: `docs/Care_Taker_pitch_deck.pdf`, slide source: `docs/deck/pitch-deck.html`
 - Submission checklist: `docs/SUBMISSION_CHECKLIST.md`
 - Legal open questions: `docs/LEGAL_NOTES.md`
+- Research setup, testing and workflow: `docs/RESEARCH_SETUP.md`
+- Archived recordings: `recordings/README.md`
 - Implementation decisions: `docs/DECISIONS.md`
 - Prototype notices (also linked in the app footer): `/terms.html`, `/privacy.html`, `/disclaimer.html`, `/voice-data.html`
 

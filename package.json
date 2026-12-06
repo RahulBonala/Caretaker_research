@@ -2,7 +2,7 @@
   "name": "care-taker",
   "version": "0.1.0",
   "private": true,
-  "description": "Voice-first hospital after-care prototype for India",
+  "description": "RESEARCH ONLY (Caretaker_research): voice-first hospital after-care research prototype for India. Not the hackathon build.",
   "main": "server/index.js",
   "engines": {
     "node": ">=20"
