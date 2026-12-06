@@ -223,6 +223,8 @@ async function init(t) {
   cfg = await config();
   patients = await api('/api/patients');
   if (t !== token) return;
+  // No telephony keys on this site: there is no real phone to call, so the button is not shown.
+  if (!(cfg.keys && cfg.keys.twilio)) el.querySelectorAll('#ph-real, #ph-real-err').forEach((n) => n.remove());
   const stored = store('ct.phone.pid');
   const first = patients.find((p) => p.verified) || patients[0];
   pid = patients.some((p) => p.id === stored) ? stored : first && first.id;
